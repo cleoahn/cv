@@ -50,7 +50,7 @@ body {
   overflow-wrap: break-word;
 }
 
-h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; }
+h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dt, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 img { max-width: 100%; }
 a { color: var(--blue-2); }
@@ -362,6 +362,123 @@ button { font: inherit; }
   font-size: var(--fs-4);
   color: var(--ink-3);
   line-height: 1.6;
+}
+
+/* ── services — 01 · 지금 맡길 수 있는 일 ─────────────────── */
+.services { border-top: 0; }
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+.svc-card {
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.svc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.svc-num {
+  flex: 0 0 auto;
+  font-size: var(--fs-3);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--blue-2);
+  font-variant-numeric: tabular-nums;
+}
+.svc-tag {
+  padding: 0 8px;
+  border-radius: var(--radius);
+  background: var(--tint);
+  color: var(--blue-2);
+  font-size: var(--fs-5);
+  font-weight: 700;
+  line-height: 1.8;
+  text-align: right;
+}
+.svc-title {
+  margin-top: 24px;
+  font-size: var(--fs-3);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--blue);
+}
+.svc-desc {
+  margin-top: 16px;
+  font-size: var(--fs-4);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.svc-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.svc-fact {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+html[lang="en"] .svc-fact {
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+}
+.svc-fact dt {
+  font-size: var(--fs-5);
+  font-weight: 700;
+  line-height: 1.85;
+  color: var(--ink-3);
+}
+.svc-fact dd {
+  font-size: var(--fs-4);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.svc-foot {
+  margin-top: auto;
+  padding-top: 32px;
+}
+.svc-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  background: var(--blue);
+  color: #fff;
+  font-size: var(--fs-5);
+  font-weight: 700;
+  line-height: 1.8;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.svc-cta:hover,
+.svc-cta:focus-visible { background: var(--blue-2); }
+.svc-cta .arrow { color: #fff; }
+.svc-scope {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-2);
+  font-size: var(--fs-5);
+  line-height: 1.6;
+  color: var(--ink-3);
 }
 
 /* ── timeline ───────────────────────────────────────────── */
@@ -856,6 +973,10 @@ a.content-card:focus-visible { border-color: var(--blue-2); background: var(--bg
   .tl-bars { display: none; }
   .tl-total { display: inline; }
   .tl-panel { position: static; min-height: 0; padding: 24px; }
+
+  .svc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .svc-card { padding: 24px; }
+  .svc-foot { padding-top: 24px; }
 
   .cred-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }

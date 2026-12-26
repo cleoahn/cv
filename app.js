@@ -33,10 +33,12 @@
   var viewToggleLabel = byId('viewToggleLabel');
   var i18nEls = toArray(document.querySelectorAll('[data-en]'));
   var altEls = toArray(document.querySelectorAll('[data-en-alt]'));
+  var hrefEls = toArray(document.querySelectorAll('[data-en-href]'));
 
   /* 원문(KR) 기억 */
   i18nEls.forEach(function (el) { el.setAttribute('data-kr', el.innerHTML); });
   altEls.forEach(function (el) { el.setAttribute('data-kr-alt', el.getAttribute('alt') || ''); });
+  hrefEls.forEach(function (el) { el.setAttribute('data-kr-href', el.getAttribute('href') || ''); });
 
   /* ── language ──────────────────────────────────────────── */
   function applyLang() {
@@ -47,6 +49,9 @@
     });
     altEls.forEach(function (el) {
       el.setAttribute('alt', en ? el.getAttribute('data-en-alt') : el.getAttribute('data-kr-alt'));
+    });
+    hrefEls.forEach(function (el) {
+      el.setAttribute('href', en ? el.getAttribute('data-en-href') : el.getAttribute('data-kr-href'));
     });
     document.title = en ? data.titles[1] : data.titles[0];
     langBtn.setAttribute('aria-pressed', en ? 'true' : 'false');
@@ -200,17 +205,18 @@
   });
 
   /* ── scrollspy ─────────────────────────────────────────── */
-  var sectionIds = ['timeline', 'career', 'lectures', 'credentials', 'service', 'content'];
+  var sectionIds = ['services', 'timeline', 'career', 'lectures', 'credentials', 'committees', 'content'];
   var navLinks = toArray(document.querySelectorAll('.nav-link'));
   if ('IntersectionObserver' in window) {
+    var visible = {};
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        var id = entry.target.id;
-        navLinks.forEach(function (a) {
-          if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'true');
-          else a.removeAttribute('aria-current');
-        });
+      entries.forEach(function (entry) { visible[entry.target.id] = entry.isIntersecting; });
+      var activeId = null;
+      sectionIds.forEach(function (id) { if (!activeId && visible[id]) activeId = id; });
+      var target = activeId === 'content' ? 'committees' : activeId; /* 활동·콘텐츠 하나의 탭으로 묶어 표시 */
+      navLinks.forEach(function (a) {
+        if (target && a.getAttribute('href') === '#' + target) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
       });
     }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
     sectionIds.forEach(function (id) {
