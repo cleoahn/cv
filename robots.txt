@@ -1,0 +1,8 @@
+# robots.txt — 안지희 인터랙티브 CV (외부 AX·교육 실장 · 실행 설계자)
+# 검색엔진과 AI 답변 엔진 모두에게 전체 공개합니다.
+# AI 크롤러용 사이트 요약: https://cleoahn.github.io/cv/llms.txt
+
+User-agent: *
+Allow: /
+
+Sitemap: https://cleoahn.github.io/cv/sitemap.xml
