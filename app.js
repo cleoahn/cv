@@ -1,28 +1,22 @@
 /* 안지희 · 인터랙티브 CV — 인터랙션
-   1) 연도별 활동 타임라인 (연도 클릭 → 패널 갱신)
-   2) 강의·AX 카테고리 필터
-   3) 타이포 초상화 ↔ 사진 토글
-   4) KR ↔ EN 언어 토글
+   1) 강의·AX 카테고리 필터
+   2) 타이포 초상화 ↔ 사진 토글
+   3) KR ↔ EN 언어 토글
+   4) 상단 내비게이션 scrollspy
 */
 (function () {
   'use strict';
 
   var data = JSON.parse(document.getElementById('tl-data').textContent);
-  /* 최신 연도부터 위로: 2026 → 2000 */
-  var order = data.order.slice().reverse();
 
-  var state = { lang: 'ko', filter: 'all', year: order[0], view: 'typo' };
+  var state = { lang: 'ko', filter: 'all', view: 'typo' };
 
   function byId(id) { return document.getElementById(id); }
   function t(pair) { return state.lang === 'ko' ? pair[0] : pair[1]; }
   function toArray(list) { return Array.prototype.slice.call(list); }
-  function countLabel(n) { return state.lang === 'ko' ? n + '건' : n + ' items'; }
 
   var langBtn = byId('langBtn');
   var langLabel = byId('langLabel');
-  var tlHead = byId('tlHead');
-  var tlList = byId('tlList');
-  var tlPanel = byId('tlPanel');
   var filterCount = byId('filterCount');
   var filterBtns = toArray(document.querySelectorAll('.filter'));
   var cards = toArray(document.querySelectorAll('#cardGrid .card'));
@@ -57,9 +51,6 @@
     langBtn.setAttribute('aria-pressed', en ? 'true' : 'false');
     langBtn.setAttribute('aria-label', en ? '한국어로 보기' : 'Switch to English');
     langLabel.textContent = en ? 'KR' : 'EN';
-    renderHead();
-    renderList();
-    renderPanel();
     renderFilterCount();
     renderViewToggle();
   }
@@ -67,93 +58,6 @@
   langBtn.addEventListener('click', function () {
     state.lang = state.lang === 'ko' ? 'en' : 'ko';
     applyLang();
-  });
-
-  /* ── timeline ──────────────────────────────────────────── */
-  function renderHead() {
-    tlHead.innerHTML = '<span aria-hidden="true"></span>' + data.catOrder.map(function (c) {
-      return '<span>' + t(data.cats[c]) + '</span>';
-    }).join('');
-  }
-
-  function renderList() {
-    var html = '';
-    order.forEach(function (y) {
-      var items = data.years[y] || [];
-      var counts = {};
-      items.forEach(function (it) { counts[it[0]] = (counts[it[0]] || 0) + 1; });
-      var bars = data.catOrder.map(function (c) {
-        var n = Math.min(counts[c] || 0, 4);
-        return '<span class="tl-bar" data-n="' + n + '" style="--n:' + n + '"></span>';
-      }).join('');
-      var selected = (y === state.year);
-      html += '<button type="button" class="tl-row" role="tab" id="tl-tab-' + y + '" data-year="' + y + '"' +
-        ' aria-selected="' + (selected ? 'true' : 'false') + '" aria-controls="tlPanel"' +
-        ' aria-label="' + y + ', ' + countLabel(items.length) + '"' +
-        ' tabindex="' + (selected ? '0' : '-1') + '">' +
-        '<span class="tl-year">' + y + '<span class="tl-total"> · ' + items.length + '</span></span>' +
-        '<span class="tl-bars" aria-hidden="true">' + bars + '</span>' +
-        '</button>';
-    });
-    tlList.innerHTML = html;
-    tlList.setAttribute('aria-label', state.lang === 'ko' ? '연도 선택' : 'Select a year');
-  }
-
-  function renderPanel() {
-    var y = state.year;
-    var items = data.years[y] || [];
-    var en = state.lang === 'en';
-    var html = '<div class="tl-panel-head">' +
-      '<p class="tl-panel-year">' + y + '</p>' +
-      '<p class="tl-panel-count">' + countLabel(items.length) + '</p>' +
-      '</div>';
-    if (!items.length) {
-      html += '<p class="tl-item-text">' + t(data.empty) + '</p>';
-    } else {
-      html += '<ul class="tl-items">';
-      items.forEach(function (it) {
-        html += '<li class="tl-item">' +
-          '<span class="tag">' + t(data.cats[it[0]]) + '</span>' +
-          '<p class="tl-item-text">' + (en ? it[2] : it[1]) + '</p>' +
-          '</li>';
-      });
-      html += '</ul>';
-    }
-    tlPanel.innerHTML = html;
-    tlPanel.setAttribute('aria-labelledby', 'tl-tab-' + y);
-    tlPanel.setAttribute('aria-label', state.lang === 'ko' ? (y + '년 활동') : ('Activities in ' + y));
-  }
-
-  function selectYear(y, focus) {
-    if (!data.years.hasOwnProperty(y)) return;
-    state.year = y;
-    toArray(tlList.querySelectorAll('.tl-row')).forEach(function (btn) {
-      var sel = btn.getAttribute('data-year') === y;
-      btn.setAttribute('aria-selected', sel ? 'true' : 'false');
-      btn.tabIndex = sel ? 0 : -1;
-      if (sel && focus) btn.focus();
-    });
-    renderPanel();
-  }
-
-  tlList.addEventListener('click', function (e) {
-    var btn = e.target.closest ? e.target.closest('.tl-row') : null;
-    if (btn) selectYear(btn.getAttribute('data-year'), false);
-  });
-
-  tlList.addEventListener('keydown', function (e) {
-    var btn = e.target.closest ? e.target.closest('.tl-row') : null;
-    if (!btn) return;
-    var idx = order.indexOf(btn.getAttribute('data-year'));
-    var next = null;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (idx + 1) % order.length;
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (idx - 1 + order.length) % order.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = order.length - 1;
-    if (next !== null) {
-      e.preventDefault();
-      selectYear(order[next], true);
-    }
   });
 
   /* ── filters ───────────────────────────────────────────── */
@@ -205,7 +109,7 @@
   });
 
   /* ── scrollspy ─────────────────────────────────────────── */
-  var sectionIds = ['services', 'timeline', 'career', 'lectures', 'credentials', 'committees', 'content'];
+  var sectionIds = ['services', 'career', 'lectures', 'credentials', 'committees', 'content'];
   var navLinks = toArray(document.querySelectorAll('.nav-link'));
   if ('IntersectionObserver' in window) {
     var visible = {};
